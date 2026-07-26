@@ -1,6 +1,11 @@
 import type { UserConfig } from 'vite';
 import { version } from 'vite';
 
+export type ExperimentalBundledDevConfig = {
+  command?: string;
+  experimental?: unknown;
+};
+
 // TODO: Remove once support for Vite < 8 is dropped
 const shouldUseRolldownOptions = () => {
   try {
@@ -16,6 +21,16 @@ const shouldUseRolldownOptions = () => {
  */
 // TODO: Remove once support for Vite < 8 is dropped, and use 'rolldownOptions' directly
 export const bundlerOptionsKey = shouldUseRolldownOptions() ? 'rolldownOptions' : 'rollupOptions';
+
+export function isBundledDev(config: ExperimentalBundledDevConfig, command = config.command) {
+  return (
+    command === 'serve' &&
+    typeof config.experimental === 'object' &&
+    config.experimental !== null &&
+    'bundledDev' in config.experimental &&
+    config.experimental.bundledDev === true
+  );
+}
 
 export function ensureRolldownOptions(config: UserConfig) {
   if (!shouldUseRolldownOptions()) {

@@ -37,6 +37,7 @@ export async function generateModernIframeScriptCodeFromPreviews(options: {
 
       import.meta.hot.accept('${SB_VIRTUAL_FILES.VIRTUAL_STORIES_FILE}', (newModule) => {
         // importFn has changed so we need to patch the new one in
+        window.__STORYBOOK_PREVIEW_IMPORT_FN__ = newModule.importFn;
         window.__STORYBOOK_PREVIEW__.onStoriesChanged({ importFn: newModule.importFn });
       });
     }`.trim();
@@ -61,6 +62,8 @@ export async function generateModernIframeScriptCodeFromPreviews(options: {
   import { importFn } from '${SB_VIRTUAL_FILES.VIRTUAL_STORIES_FILE}';
   import { getProjectAnnotations } from '${PROJECT_ANNOTATIONS_VIRTUAL_ID}';
     
+  window.__STORYBOOK_PREVIEW_IMPORT_FN__ = importFn;
+
   window.__STORYBOOK_PREVIEW__ = window.__STORYBOOK_PREVIEW__ || new PreviewWeb(importFn, getProjectAnnotations);
   
   window.__STORYBOOK_STORY_STORE__ = window.__STORYBOOK_STORY_STORE__ || window.__STORYBOOK_PREVIEW__.storyStore;

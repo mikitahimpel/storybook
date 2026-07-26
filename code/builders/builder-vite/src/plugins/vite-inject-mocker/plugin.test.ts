@@ -27,10 +27,10 @@ function makeHtml(headAttrs = '') {
 }
 
 describe('vite-inject-mocker plugin — transformIndexHtml', () => {
-  function createPlugin(command: 'build' | 'serve') {
+  function createPlugin(command: 'build' | 'serve', experimental = {}) {
     const plugin = viteInjectMockerRuntime({ previewConfigPath: null }) as any;
     // Simulate Vite calling configResolved
-    plugin.configResolved({ command } as any);
+    plugin.configResolved({ command, experimental } as any);
     return plugin;
   }
 
@@ -90,5 +90,27 @@ describe('vite-inject-mocker plugin — transformIndexHtml', () => {
       ''
     );
     expect(cleaned).toBe(html);
+  });
+
+  it('emits the runtime chunk in bundled dev mode', () => {
+    const plugin = createPlugin('serve', { bundledDev: true });
+    const emitFile = vi.fn();
+
+    plugin.buildStart.call({ emitFile });
+
+    expect(emitFile).toHaveBeenCalledWith({
+      type: 'chunk',
+      id: '/fake/mocker-runtime.js',
+      fileName: 'vite-inject-mocker-entry.js',
+    });
+  });
+
+  it('does not emit the runtime chunk in standard dev mode', () => {
+    const plugin = createPlugin('serve');
+    const emitFile = vi.fn();
+
+    plugin.buildStart.call({ emitFile });
+
+    expect(emitFile).not.toHaveBeenCalled();
   });
 });

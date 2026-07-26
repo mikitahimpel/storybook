@@ -10,6 +10,7 @@ import type { ViteDevServer } from 'vite';
 import { build as viteBuild } from './build.ts';
 import { createViteChangeDetectionAdapter } from './change-detection-adapter/index.ts';
 import type { ViteBuilder } from './types.ts';
+import { isBundledDev } from './utils/vite-features.ts';
 import { createViteServer } from './vite-server.ts';
 
 export { withoutVitePlugins } from './utils/without-vite-plugins.ts';
@@ -17,8 +18,64 @@ export { hasVitePlugins } from './utils/has-vite-plugins.ts';
 
 export * from './types.ts';
 
+type BundledDevMemoryFile = {
+  source: string | Uint8Array;
+};
+
+type BundledDevEnvironment = {
+  memoryFiles?: {
+    get: (fileName: string) => BundledDevMemoryFile | undefined;
+  };
+  waitForInitialBuildFinish?: () => Promise<void>;
+};
+
+// Vite keeps this pending if the initial bundled-dev build fails before writing memory files.
+const BUNDLED_DEV_INITIAL_BUILD_TIMEOUT = 30_000;
+
 function iframeHandler(options: Options, server: ViteDevServer): Middleware {
-  return async (req, res) => {
+  let bundledDevInitialBuild: Promise<void> | undefined;
+
+  return async (req, res, next) => {
+    const bundledDev = isBundledDev(server.config);
+    const clientEnvironment = bundledDev
+      ? (server.environments as { client?: BundledDevEnvironment }).client
+      : undefined;
+    let bundledDevIframe = clientEnvironment?.memoryFiles?.get('iframe.html');
+
+    if (!bundledDevIframe && clientEnvironment?.waitForInitialBuildFinish) {
+      bundledDevInitialBuild ??= clientEnvironment.waitForInitialBuildFinish();
+
+      let timeout: ReturnType<typeof setTimeout> | undefined;
+      await Promise.race([
+        bundledDevInitialBuild.catch(() => undefined),
+        new Promise<void>((resolve) => {
+          timeout = setTimeout(resolve, BUNDLED_DEV_INITIAL_BUILD_TIMEOUT);
+        }),
+      ]);
+
+      if (timeout) {
+        clearTimeout(timeout);
+      }
+
+      bundledDevIframe = clientEnvironment.memoryFiles?.get('iframe.html');
+    }
+
+    if (bundledDevIframe) {
+      res.setHeader('Content-Type', 'text/html');
+      res.statusCode = 200;
+      res.write(
+        typeof bundledDevIframe.source === 'string'
+          ? bundledDevIframe.source
+          : Buffer.from(bundledDevIframe.source)
+      );
+      res.end();
+      return;
+    }
+
+    if (bundledDev) {
+      return next();
+    }
+
     const indexHtml = await readFile(
       fileURLToPath(import.meta.resolve('@storybook/builder-vite/input/iframe.html')),
       {

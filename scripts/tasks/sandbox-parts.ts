@@ -319,6 +319,10 @@ function setSandboxViteFinal(mainConfig: ConfigFile, template: TemplateKey) {
   const viteFinalCode = `
   (config) => ({
     ...config,
+    experimental: {
+      ...config.experimental,
+      ...(process.env.STORYBOOK_VITE_BUNDLED_DEV === 'true' ? { bundledDev: true } : {}),
+    },
     optimizeDeps: { ...config.optimizeDeps, force: true },
     server: {
       ...config.server,

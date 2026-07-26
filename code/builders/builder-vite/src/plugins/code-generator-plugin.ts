@@ -11,7 +11,7 @@ import { generateImportFnScriptCode } from '../codegen-importfn-script.ts';
 import { generateModernIframeScriptCode } from '../codegen-modern-iframe-script.ts';
 import { generateAddonSetupCode } from '../codegen-set-addon-channel.ts';
 import { transformIframeHtml } from '../transform-iframe-html.ts';
-import { bundlerOptionsKey, ensureRolldownOptions } from '../utils/vite-features.ts';
+import { addIframeHtmlEntry, shouldAddIframeHtmlEntry } from '../utils/iframe-entry.ts';
 import {
   SB_VIRTUAL_FILES,
   SB_VIRTUAL_FILE_IDS,
@@ -38,25 +38,13 @@ export function codeGeneratorPlugin(options: Options) {
       });
     },
     config(config, { command }) {
-      // If we are building the static distribution, add iframe.html as an entry.
-      // In development mode, it's not an entry - instead, we use a middleware
-      // to serve iframe.html. The reason is that Vite's dev server (at the time of writing)
-      // does not support virtual files as entry points.
-      if (command === 'build') {
-        if (!config.build) {
-          config.build = {};
-        }
-        // TODO: Remove bundlerOptionsKey and use 'rolldownOptions' directly once support for Vite < 8 is dropped
-        const build = config.build as Record<string, any>;
-
-        // shared options between rollup/rolldown
-        build[bundlerOptionsKey] = {
-          ...build[bundlerOptionsKey],
-          input: iframePath,
-        };
-
-        // necessary rolldown specific overrides
-        ensureRolldownOptions(config);
+      // In production builds and Vite's bundled dev mode, iframe.html must be an entry so Vite
+      // can generate the bundled HTML and assets it will serve from memory.
+      // In standard development mode, it's not an entry - instead, we use a middleware to serve
+      // iframe.html. The reason is that Vite's dev server (at the time of writing) does not
+      // support virtual files as entry points.
+      if (shouldAddIframeHtmlEntry(config, command)) {
+        addIframeHtmlEntry(config, iframePath);
       }
     },
     configResolved(config) {

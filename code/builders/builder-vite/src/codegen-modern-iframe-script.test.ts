@@ -20,6 +20,8 @@ describe('generateModernIframeScriptCodeFromPreviews', () => {
       import { importFn } from 'virtual:/@storybook/builder-vite/storybook-stories.js';
       import { getProjectAnnotations } from 'virtual:/@storybook/builder-vite/project-annotations.js';
         
+      window.__STORYBOOK_PREVIEW_IMPORT_FN__ = importFn;
+
       window.__STORYBOOK_PREVIEW__ = window.__STORYBOOK_PREVIEW__ || new PreviewWeb(importFn, getProjectAnnotations);
 
       window.__STORYBOOK_STORY_STORE__ = window.__STORYBOOK_STORY_STORE__ || window.__STORYBOOK_PREVIEW__.storyStore;
@@ -31,6 +33,7 @@ describe('generateModernIframeScriptCodeFromPreviews', () => {
 
         import.meta.hot.accept('virtual:/@storybook/builder-vite/storybook-stories.js', (newModule) => {
           // importFn has changed so we need to patch the new one in
+          window.__STORYBOOK_PREVIEW_IMPORT_FN__ = newModule.importFn;
           window.__STORYBOOK_PREVIEW__.onStoriesChanged({ importFn: newModule.importFn });
         });
       };"
@@ -52,6 +55,8 @@ describe('generateModernIframeScriptCodeFromPreviews', () => {
       import { importFn } from 'virtual:/@storybook/builder-vite/storybook-stories.js';
       import { getProjectAnnotations } from 'virtual:/@storybook/builder-vite/project-annotations.js';
         
+      window.__STORYBOOK_PREVIEW_IMPORT_FN__ = importFn;
+
       window.__STORYBOOK_PREVIEW__ = window.__STORYBOOK_PREVIEW__ || new PreviewWeb(importFn, getProjectAnnotations);
 
       window.__STORYBOOK_STORY_STORE__ = window.__STORYBOOK_STORY_STORE__ || window.__STORYBOOK_PREVIEW__.storyStore;
@@ -63,6 +68,7 @@ describe('generateModernIframeScriptCodeFromPreviews', () => {
 
         import.meta.hot.accept('virtual:/@storybook/builder-vite/storybook-stories.js', (newModule) => {
           // importFn has changed so we need to patch the new one in
+          window.__STORYBOOK_PREVIEW_IMPORT_FN__ = newModule.importFn;
           window.__STORYBOOK_PREVIEW__.onStoriesChanged({ importFn: newModule.importFn });
         });
       };"
@@ -84,6 +90,8 @@ describe('generateModernIframeScriptCodeFromPreviews', () => {
       import { importFn } from 'virtual:/@storybook/builder-vite/storybook-stories.js';
       import { getProjectAnnotations } from 'virtual:/@storybook/builder-vite/project-annotations.js';
         
+      window.__STORYBOOK_PREVIEW_IMPORT_FN__ = importFn;
+
       window.__STORYBOOK_PREVIEW__ = window.__STORYBOOK_PREVIEW__ || new PreviewWeb(importFn, getProjectAnnotations);
 
       window.__STORYBOOK_STORY_STORE__ = window.__STORYBOOK_STORY_STORE__ || window.__STORYBOOK_PREVIEW__.storyStore;
@@ -95,6 +103,7 @@ describe('generateModernIframeScriptCodeFromPreviews', () => {
 
         import.meta.hot.accept('virtual:/@storybook/builder-vite/storybook-stories.js', (newModule) => {
           // importFn has changed so we need to patch the new one in
+          window.__STORYBOOK_PREVIEW_IMPORT_FN__ = newModule.importFn;
           window.__STORYBOOK_PREVIEW__.onStoriesChanged({ importFn: newModule.importFn });
         });
       };"
@@ -116,6 +125,8 @@ describe('generateModernIframeScriptCodeFromPreviews', () => {
       import { importFn } from 'virtual:/@storybook/builder-vite/storybook-stories.js';
       import { getProjectAnnotations } from 'virtual:/@storybook/builder-vite/project-annotations.js';
         
+      window.__STORYBOOK_PREVIEW_IMPORT_FN__ = importFn;
+
       window.__STORYBOOK_PREVIEW__ = window.__STORYBOOK_PREVIEW__ || new PreviewWeb(importFn, getProjectAnnotations);
 
       window.__STORYBOOK_STORY_STORE__ = window.__STORYBOOK_STORY_STORE__ || window.__STORYBOOK_PREVIEW__.storyStore;
@@ -127,6 +138,7 @@ describe('generateModernIframeScriptCodeFromPreviews', () => {
 
         import.meta.hot.accept('virtual:/@storybook/builder-vite/storybook-stories.js', (newModule) => {
           // importFn has changed so we need to patch the new one in
+          window.__STORYBOOK_PREVIEW_IMPORT_FN__ = newModule.importFn;
           window.__STORYBOOK_PREVIEW__.onStoriesChanged({ importFn: newModule.importFn });
         });
       };"

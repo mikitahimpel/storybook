@@ -2,6 +2,8 @@ import { fileURLToPath } from 'node:url';
 
 import type { ResolvedConfig } from 'vite';
 
+import { isBundledDev } from '../../utils/vite-features.ts';
+
 const ENTRY_PATH = '/vite-inject-mocker-entry.js';
 
 export const viteInjectMockerRuntime = (options: {
@@ -18,7 +20,7 @@ export const viteInjectMockerRuntime = (options: {
     name: 'vite:storybook-inject-mocker-runtime',
     enforce: 'pre',
     buildStart() {
-      if (viteConfig.command === 'build') {
+      if (viteConfig.command === 'build' || isBundledDev(viteConfig)) {
         this.emitFile({
           type: 'chunk',
           id: mockerRuntimePath,
